@@ -1,0 +1,386 @@
+{
+  "name": "random-quotes",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        464,
+        256
+      ],
+      "id": "c4079a4c-68f4-4216-b3ad-2baed7534407",
+      "name": "When clicking 'Execute workflow'"
+    },
+    {
+      "parameters": {
+        "url": "https://zenquotes.io/api/random",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        848,
+        256
+      ],
+      "id": "6f95f356-f3c9-4027-bf2b-69c46c451d18",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b408b465-ea91-4b82-9dd4-be011e790aa3",
+              "name": "q",
+              "value": "={{ $json.q }}",
+              "type": "string"
+            },
+            {
+              "id": "01317b55-9ca7-47f8-9f57-b349aeb6e5c1",
+              "name": "a",
+              "value": "={{ $json.a }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1264,
+        256
+      ],
+      "id": "6eafca25-0a66-4f70-9735-1651de3f821b",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "url": "https://zenquotes.io/api/random",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        624,
+        512
+      ],
+      "id": "a7558db2-dfb8-416c-87d9-fc81d2fa1959",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b408b465-ea91-4b82-9dd4-be011e790aa3",
+              "name": "q",
+              "value": "={{ $json.q }}",
+              "type": "string"
+            },
+            {
+              "id": "01317b55-9ca7-47f8-9f57-b349aeb6e5c1",
+              "name": "a",
+              "value": "={{ $json.a }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        848,
+        512
+      ],
+      "id": "4c2d7d55-6fa3-4844-835a-32f47dcb2311",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@example.com",
+        "subject": "Your Daily Inspirational Quote",
+        "message": "=<div style=\"font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; \n            max-width: 650px; color: #2c3e50;\">\n\n  <div style=\"background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); \n              padding: 25px; border-radius: 10px; margin-bottom: 30px; \n              box-shadow: 0 4px 6px rgba(0,0,0,0.1);\">\n    <p style=\"font-size: 19px; font-style: italic; margin: 0; color: white; line-height: 1.6;\">\n      \"{{ $('Edit Fields1').item.json.q }}\"\n    </p>\n    <p style=\"margin: 15px 0 0 0; color: #e0e7ff; font-size: 15px;\">\n      — {{ $('Edit Fields1').item.json.a }}\n    </p>\n  </div>\n\n  <div style=\"background-color: #f8f9fa; padding: 25px; border-radius: 10px; \n              line-height: 1.8; font-size: 15px;\">\n    {{ $('Code in JavaScript').item.json.htmlContent }}\n  </div>\n\n</div>",
+        "options": {
+          "appendAttribution": false,
+          "bccList": ""
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1568,
+        512
+      ],
+      "id": "f625dd92-0b82-47e8-983c-9b77536b0fbf",
+      "name": "Send a message",
+      "webhookId": "9810d6f2-c392-4e04-a439-10dc4bf1e33c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIALS",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        336,
+        512
+      ],
+      "id": "1af73b74-c6d7-4615-8759-f73abe96cc92",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-pro",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-pro"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=[YOUR CUSTOM PROMPT HERE]\n\nThis is where you define how the AI model should process and present the quote.\n\nExample structure:\n- Role: Define the AI's persona (e.g., teacher, translator, coach)\n- Objectives: What should the response include?\n- Style: Tone, length, format guidelines\n- Output format: How should the content be structured?\n\nThe original project uses advanced prompt engineering techniques.\nDesign your prompt according to your specific educational or content goals.",
+              "role": "model"
+            },
+            {
+              "content": "=Analyze this quote: \"{{ $json.q }}\" by {{ $json.a }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        512
+      ],
+      "id": "ee2be448-fcfc-4b8a-88a1-19c21c1e4d7b",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "YOUR_GEMINI_CREDENTIALS",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtener contenido\nconst content = $input.first().json.content.parts[0].text;\n\n// Solo convertir lo básico\nconst step1 = content.replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>');\nconst step2 = step1.replace(/\\n\\n/g, '<br><br>');\nconst htmlContent = step2.replace(/\\n/g, '<br>');\n\n// Retornar el resultado\nreturn {\n  json: {\n    htmlContent: htmlContent\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        512
+      ],
+      "id": "cdc96871-8ce8-4b05-a445-a9d468da270e",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Your Sheet Name",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $now.format('yyyy-MM-dd HH:mm') }}",
+            "Cita": "={{ $('Edit Fields1').item.json.q }}",
+            "Contenido Email": "={{ $('Message a model').item.json.content.parts[0] }}",
+            "Autor": "={{ $('Edit Fields1').item.json.a }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Cita",
+              "displayName": "Cita",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Autor",
+              "displayName": "Autor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Contenido Email",
+              "displayName": "Contenido Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1760,
+        512
+      ],
+      "id": "76da3ada-c6bd-4b4a-b144-0ffb5a5886aa",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIALS",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5c5a68ee-5af0-48c6-a68c-d2ece4b5df2a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "REPLACE_WITH_YOUR_INSTANCE_ID"
+  },
+  "id": "rcWQ8LhHbHpl6QLv",
+  "tags": []
+}
